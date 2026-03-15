@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Machinist Calculator</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+
+body{
+font-family:Arial;
+background:#111;
+color:white;
+margin:0;
+padding:20px;
+}
+
+.container{
+max-width:520px;
+margin:auto;
+}
+
+h1{
+text-align:center;
+margin-bottom:30px;
+}
+
+.section{
+background:#1e1e1e;
+padding:20px;
+border-radius:10px;
+margin-bottom:25px;
+}
+
+label{
+font-size:18px;
+}
+
+select,input{
+width:100%;
+padding:14px;
+font-size:18px;
+margin-top:8px;
+margin-bottom:18px;
+border-radius:8px;
+border:none;
+}
+
+button{
+width:100%;
+padding:16px;
+font-size:20px;
+background:#00c853;
+color:white;
+border:none;
+border-radius:8px;
+}
+
+button:active{
+background:#009624;
+}
+
+.result{
+margin-top:15px;
+font-size:20px;
+text-align:center;
+}
+
+.code{
+margin-top:15px;
+background:black;
+padding:15px;
+border-radius:8px;
+font-family:monospace;
+font-size:18px;
+text-align:center;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Machinist Calculator</h1>
+
+<!-- TAP CALCULATOR -->
+
+<div class="section">
+
+<h2>Tap Feed Calculator</h2>
+
+<label>Select Tap</label>
+
+<select id="tap">
+<option value="1">M6 x 1</option>
+<option value="1.25">M8 x 1.25</option>
+<option value="1.5">M10 x 1.5</option>
+<option value="1.75">M12 x 1.75</option>
+<option value="0.050">1/4-20</option>
+<option value="0.0357">1/4-28</option>
+<option value="0.0556">5/16-18</option>
+<option value="0.0625">3/8-16</option>
+</select>
+
+<label>RPM</label>
+
+<input id="tapRPM" type="number" placeholder="Example: 250">
+
+<button onclick="tapCalc()">Calculate Feed</button>
+
+<div class="result" id="tapResult"></div>
+<div class="code" id="gcode"></div>
+
+</div>
+
+<!-- TAP DRILL CHART -->
+
+<div class="section">
+
+<h2>Tap Drill Chart</h2>
+
+<select id="tapDrill">
+<option value="5 mm">M6 x 1</option>
+<option value="6.8 mm">M8 x 1.25</option>
+<option value="8.5 mm">M10 x 1.5</option>
+<option value="#7 drill">1/4-20</option>
+<option value="#3 drill">1/4-28</option>
+<option value="F drill">5/16-18</option>
+</select>
+
+<button onclick="drillChart()">Find Drill</button>
+
+<div class="result" id="drillResult"></div>
+
+</div>
+
+<!-- MILL CALCULATOR -->
+
+<div class="section">
+
+<h2>Manual Mill Calculator</h2>
+
+<label>Material</label>
+
+<select id="millMaterial">
+<option value="300">Aluminum</option>
+<option value="200">Brass</option>
+<option value="100">Mild Steel</option>
+<option value="60">Stainless Steel</option>
+<option value="50">Tool Steel</option>
+<option value="80">Cast Iron</option>
+</select>
+
+<label>Tool Diameter (inch)</label>
+
+<input id="millDiameter" type="number" placeholder="Example: 0.5">
+
+<label>Flutes</label>
+
+<input id="millFlutes" type="number" placeholder="Example: 4">
+
+<label>Chip Load</label>
+
+<input id="chipLoad" type="number" placeholder="Example: 0.002">
+
+<button onclick="millCalc()">Calculate</button>
+
+<div class="result" id="millResult"></div>
+
+</div>
+
+<!-- LATHE CALCULATOR -->
+
+<div class="section">
+
+<h2>Manual Lathe RPM</h2>
+
+<label>Material</label>
+
+<select id="latheMaterial">
+<option value="300">Aluminum</option>
+<option value="200">Brass</option>
+<option value="100">Mild Steel</option>
+<option value="60">Stainless Steel</option>
+<option value="50">Tool Steel</option>
+<option value="80">Cast Iron</option>
+</select>
+
+<label>Work Diameter (inch)</label>
+
+<input id="latheDiameter" type="number" placeholder="Example: 1.0">
+
+<label>Feed per Rev (IPR)</label>
+
+<input id="latheFeed" type="number" placeholder="Example: 0.005">
+
+<button onclick="latheCalc()">Calculate</button>
+
+<div class="result" id="latheResult"></div>
+
+</div>
+
+</div>
+
+<script>
+
+function tapCalc(){
+
+let pitch=parseFloat(document.getElementById("tap").value);
+let rpm=parseFloat(document.getElementById("tapRPM").value);
+
+let feed=rpm*pitch;
+
+let feedMM=feed*25.4;
+
+document.getElementById("tapResult").innerHTML=
+"Feed: "+feed.toFixed(3)+" in/min<br>"+
+"Feed: "+feedMM.toFixed(1)+" mm/min";
+
+document.getElementById("gcode").innerHTML=
+"G84 S"+rpm+" F"+feed.toFixed(3);
+
+}
+
+function drillChart(){
+
+let drill=document.getElementById("tapDrill").value;
+
+document.getElementById("drillResult").innerHTML=
+"Recommended Drill: "+drill;
+
+}
+
+function millCalc(){
+
+let sfm=parseFloat(document.getElementById("millMaterial").value);
+let diameter=parseFloat(document.getElementById("millDiameter").value);
+let flutes=parseFloat(document.getElementById("millFlutes").value);
+let chip=parseFloat(document.getElementById("chipLoad").value);
+
+let rpm=(sfm*3.82)/diameter;
+
+let feed=rpm*flutes*chip;
+
+document.getElementById("millResult").innerHTML=
+"RPM: "+rpm.toFixed(0)+"<br>"+
+"Feed Rate: "+feed.toFixed(2)+" IPM";
+
+}
+
+function latheCalc(){
+
+let sfm=parseFloat(document.getElementById("latheMaterial").value);
+let diameter=parseFloat(document.getElementById("latheDiameter").value);
+let feed=parseFloat(document.getElementById("latheFeed").value);
+
+let rpm=(sfm*3.82)/diameter;
+
+let ipm=rpm*feed;
+
+document.getElementById("latheResult").innerHTML=
+"RPM: "+rpm.toFixed(0)+"<br>"+
+"Feed: "+ipm.toFixed(2)+" IPM";
+
+}
+
+</script>
+
+</body>
+</html>
